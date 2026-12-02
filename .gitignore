@@ -1,0 +1,20 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+*.wav
+*.aif
+*.aiff
+*.flac
+*.mp3
+*.als
+*.amxd
+*.alp
+*.csv
+*.log
+.env*
+.venv/
+.bridge-probe-*
+node_modules/
+
+# Private working data and operational evidence
+/.release-local/

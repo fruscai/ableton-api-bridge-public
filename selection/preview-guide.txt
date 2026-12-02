@@ -1,0 +1,16 @@
+Open preview.html locally. Choose the project inventory.json written by the bridge. This preview runs offline. It never starts playback or sends a DAW request.
+
+Each audio track shows its original name, an editable preview name, a suggested category, and a Confirmed checkbox. Correct the name or category and confirm the mapping. An ambiguous name stays Unknown. Confirm Unknown explicitly to include it in the Unknown selection. Changing a preview name does not rename the source track.
+
+Use the shared category checkboxes to select tracks, then click one action. The queued row shows the exact original track names, IDs and matching track-local devices. For example, select Vocals and Bass and click Bypass Reverb & Delay. Change the selection to Melody/Harmony and click Bypass EQ & Compression. Select All and click Trim Silence. Earlier rows retain their original targets and names. All includes confirmed audio tracks only. Groups and returns stay outside these actions. If a queued action is wrong, reload the page and build a new proposal.
+
+Download plan. To validate a downloaded proposal, run from this directory:
+node check-proposal.js "/path/to/disposable project" "/path/to/export-plan.json"
+
+Choose the project directory independently of the download. It must already contain the trusted selection-binding.json, its pinned master .als, and the original inventory.json. The checker verifies the current master hash, thread/model lock, inventory digest, and every proposed target against that inventory. It reads files and prints a proposal digest; it neither creates a binding nor writes an executable request. File validation does not certify current Live state. A future apply operation must independently check the running set and current track/device identities, obtain explicit approval for that exact proposal, and issue one fresh correlated request.
+
+Offline checks:
+node test.js
+node test-handoff.js
+
+The vocal test uses a named Lead Vocal track in an offline inventory, stock Delay and Compressor2 class identifiers, an unknown dynamics processor, and a shared return. It tests correction of the preview name/category and freezing earlier scopes. An independently staged synthetic spoken WAV is available locally for the next disposable Live test. Live device insertion, bypass, non-target readback and native render on that new vocal track remain pending.

@@ -1,0 +1,13 @@
+Version 1 synthetic DAW plan examples
+
+Run from the checkout
+python3 training/validate.py
+python3 -B training/test_validate.py
+
+Each UTF-8 JSONL line contains one authored example. The request, context, ranges, scenario families and labels were invented for this fixture. No session recordings, client material, conversation excerpts, real paths or production identifiers were used.
+
+Train on train.v1.jsonl only. Hold eval.v1.jsonl out by scenario family. Give the planner request and context as inputs and compare its proposal to target. The family, version and ID are dataset metadata. These examples assess proposal behavior only. They contain no execution receipts or measurements of model quality.
+
+The row schema has integer version 1, a unique string id, a snake_case family, a request string, a context object and a target object. Context records boolean approved, destination fresh or exists, api_only true, verified_write_ops empty, and the ordered selected_cuts. Selection metadata supplies any cut omitted from a request. Each cut uses zero-based start_frame inclusive and end_frame exclusive. A null bound or tail_policy marks missing information. hard_stop is the only specified tail policy in this seed. No sample rate or measured export length is inferred.
+
+The target contains status (preview, clarify or blocked), operation (preview, render, save or collect_save), the ordered cuts, ordered reasons and execute false. Preview preserves the supplied range. Clarify identifies missing start_frame, end_frame or tail_policy. Writes retain any destination_exists, approval_required, cursor_forbidden and unverified_api reasons in that order. Approval never establishes a capability. The validator checks these authored labels against the fixture contract; it is neither a request parser for general use nor an execution gate.
