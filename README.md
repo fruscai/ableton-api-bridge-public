@@ -73,3 +73,13 @@ python3 color_clip_groups.py <<'JSON'
 {"tempo_bpm":120,"clips":[{"clip_id":1,"track_id":1,"track":"Demo Track","name":"Demo Clip","color":7,"start":0,"end":4,"muted":false}]}
 JSON
 ```
+
+## Contributing
+
+Use a short synthetic clip to reproduce a selection or delivery issue. Compare the requested range with the planned range before testing in Live. Keep Live sets and recorded stems out of the report.
+
+From the repository root, run the following check in a POSIX shell.
+
+```sh
+node test.js && python3 -B -m unittest test_color_clip_groups test_delivery test_null_compare
+```

@@ -1,6 +1,24 @@
 .DS_Store
+Thumbs.db
+
+.env*
+.env
+.env.*
+!.env.example
+*.local.pem
+*.local.key
+
+*.log
+
+.venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+
+node_modules/
+.npm-cache/
+coverage/
+
 *.wav
 *.aif
 *.aiff
@@ -10,11 +28,5 @@ __pycache__/
 *.amxd
 *.alp
 *.csv
-*.log
-.env*
-.venv/
 .bridge-probe-*
-node_modules/
-
-# Private working data and operational evidence
 /.release-local/
