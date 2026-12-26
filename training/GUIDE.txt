@@ -1,6 +1,20 @@
 Version 1 synthetic DAW plan examples
 
-Run from the checkout
+Public checkout
+
+Start with the single proposal under Optional planner validation in ../README.md.
+It uses the same validation function and needs no dataset files. A valid preview
+passes. Changing execute to true raises ValueError with the message "proposal only".
+
+Dataset checks
+
+The two datasets are withheld pending provenance review. These commands need
+training/train.v1.jsonl and training/eval.v1.jsonl in a separate authorized
+checkout. Running them without the data raises FileNotFoundError. Do not substitute
+empty files. The dataset check requires populated splits with disjoint families,
+and the mutation tests load the first training example.
+
+Run from the root of a checkout containing the reviewed data.
 python3 training/validate.py
 python3 -B training/test_validate.py
 
