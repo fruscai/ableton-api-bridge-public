@@ -2,6 +2,15 @@
 
 A local prototype to insert one synthetic WAV into a disposable Ableton Live set and read the result back. A separate delivery checker inspects rendered WAVs against a supplied manifest. Neither tool renders or delivers a mix.
 
+## Get the public source
+
+```sh
+git clone https://github.com/fruscai/ableton-api-bridge-public.git
+cd ableton-api-bridge-public
+```
+
+Start with the offline checks below. Node.js and Python 3.11+ are required for the supplied scripts; FFmpeg is required for the loudness measurement test. Ableton Live and Max for Live are only needed for the separate, authorized desktop probe. This is a source prototype, not a packaged plug-in or a working stem export utility.
+
 ## Start here
 
 - `gate.js` prepares the fixture without overwriting, validates the exact local paths and acquires a one-shot receipt.
@@ -17,9 +26,11 @@ Run from the checkout with Node, Python 3.11+ and FFmpeg on PATH for the optiona
 ```sh
 node test.js
 python3 test_delivery.py
+python3 -B -m unittest -v test_color_clip_groups
+python3 test_null_compare.py
 ```
 
-The gate/patch test covers overwrite refusal, mismatched fixture, symlinks, one-shot claim, and seven simulated LiveAPI scenarios, including an unconfigured patch. The checker test exercises real synthetic WAV reads and FFmpeg input measurement against synthetic receipts. These are offline checks only.
+The gate/patch test covers overwrite refusal, mismatched fixture, symlinks, one-shot claim, and seven simulated LiveAPI scenarios, including an unconfigured patch. The checker test exercises real synthetic WAV reads and FFmpeg input measurement against synthetic receipts. The additional planner test checks clip grouping and exclusions; the comparator test checks signed samples and offsets. These are offline checks only. The commands were identified from the public source; this documentation change does not add new test results.
 
 ## Next real test
 
