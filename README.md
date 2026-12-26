@@ -1,5 +1,7 @@
 # Ableton API Bridge
 
+[Contributing](CONTRIBUTING.md) · [Security and privacy](SECURITY.md) · [Source history](https://github.com/fruscai/ableton-api-bridge-public/commits/main/)
+
 A local prototype to insert one synthetic WAV into a disposable Ableton Live set and read the result back. A separate delivery checker inspects rendered WAVs against a supplied manifest. Neither tool renders or delivers a mix.
 
 ## Get the public source
@@ -30,7 +32,7 @@ python3 -B -m unittest -v test_color_clip_groups
 python3 test_null_compare.py
 ```
 
-The gate/patch test covers overwrite refusal, mismatched fixture, symlinks, one-shot claim, and seven simulated LiveAPI scenarios, including an unconfigured patch. The checker test exercises real synthetic WAV reads and FFmpeg input measurement against synthetic receipts. The additional planner test checks clip grouping and exclusions; the comparator test checks signed samples and offsets. These are offline checks only. The commands were identified from the public source; this documentation change does not add new test results.
+The gate/patch test covers overwrite refusal, mismatched fixture, symlinks, one-shot claim, and seven simulated LiveAPI scenarios, including an unconfigured patch. The checker test exercises real synthetic WAV reads and FFmpeg input measurement against synthetic receipts. The additional planner test checks clip grouping and exclusions; the comparator test checks signed samples and offsets. These are offline checks only. The optional dataset checks are separate from this suite.
 
 ## Next real test
 
@@ -55,13 +57,35 @@ python3 test_null_compare.py
 
 The comparator reads the files without altering them. It reports the unity-sum residual peak and RMS at zero shift, the best lag in samples within the search bounds, and each input's SHA-256. It uses exact integer accumulation with optional NumPy acceleration. A matching frame count alone does not establish the exported range or Main provenance.
 
-## Local planner dataset
+## Optional planner validation
 
-[Training fixture guide](training/GUIDE.txt): eight authored synthetic training examples and six held-out evaluation examples. This tests planning proposals only. No model has run, and no example authorizes writes or establishes a DAW capability.
+The [validator](training/validate.py) and [its tests](training/test_validate.py) require two files that are absent from this checkout, `training/train.v1.jsonl` and `training/eval.v1.jsonl`. The [format guide](training/GUIDE.txt) describes the intended data. Its two validation commands cannot run on the public files alone. The clip planner below needs neither dataset.
+
+To check a single proposal without the withheld files, run this from the repository root. The first call prints `Preview accepted`. Changing only the execution flag then produces `proposal only`. The validator does not open Live or play audio.
 
 ```sh
-python3 training/validate.py
-python3 -B training/test_validate.py
+python3 -B - <<'PYTHON'
+from training.validate import validate
+
+cuts = [dict(start_frame=48000, end_frame=96000, tail_policy="hard_stop")]
+row = dict(
+    version=1, id="train-1", family="range_preview",
+    request="Preview frames 48000 through 95999",
+    context=dict(approved=False, destination="fresh", api_only=True,
+                 verified_write_ops=[], selected_cuts=cuts),
+    target=dict(status="preview", operation="preview", cuts=cuts,
+                reasons=[], execute=False),
+)
+validate(row)
+print("Preview accepted")
+row["target"]["execute"] = True
+try:
+    validate(row)
+except ValueError as error:
+    print(error)
+else:
+    raise AssertionError("Expected an execution request to fail")
+PYTHON
 ```
 
 ## Offline Arrangement clip planner
@@ -74,12 +98,18 @@ python3 color_clip_groups.py <<'JSON'
 JSON
 ```
 
-## Contributing
+The example returns one four-beat asset. At 120 beats per minute that is 2 seconds, or 96,000 frames at 48 kHz. These are estimates, not a render.
 
-Use a short synthetic clip to reproduce a selection or delivery issue. Compare the requested range with the planned range before testing in Live. Keep Live sets and recorded stems out of the report.
+## Offline checks before a Live session
 
-From the repository root, run the following check in a POSIX shell.
+Start with [gate.js](gate.js) and [test.js](test.js). The gate prepares the input. [probe.js](probe.js) handles the Live API call. [delivery.py](delivery.py) checks already rendered files against a manifest, while [null_compare.py](null_compare.py) compares sample data.
 
-```sh
-node test.js && python3 -B -m unittest test_color_clip_groups test_delivery test_null_compare
-```
+Run `node test.js` from the root. Look for the preparation and overwrite checks to pass. For the separate audio check, run `python3 test_delivery.py` with FFmpeg on PATH. These checks use temporary data. Neither exports stems from a running set.
+
+**Troubleshooting.** If the offline gate passes but the device refuses to write, check the saved set name, stopped transport and the project directory argument on the patch. Keep the refusal in place when the directory is missing.
+
+## Source status
+
+**December 26, 2026.** The offline gate, grouping, delivery and null comparison checks passed. A Live session and a native stem export still require separate checks.
+
+No GitHub release was published as of this check. See [release notes](RELEASE_NOTES.md) for the project history.
